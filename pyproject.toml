@@ -26,7 +26,21 @@ exclude-newer = "2 days"
 # `griffe` 1.x and `griffelib` 2.x both install the `griffe` module, so with both present the older
 # files overwrite the newer ones and `fastmcp.server` fails to import. `mistralai[agents]` caps
 # `griffe<2` and `fastmcp` needs `griffelib`. `griffe` 2.x is a thin package over `griffelib`.
-override-dependencies = ["griffe>=2"]
+override-dependencies = [
+    "griffe>=2",
+    # opentelemetry 1.46 renamed `opentelemetry.sdk._logs` to `sdk.logs`; mistralai-workflows
+    # 3.20 still imports the old path, so the whole otel family must stay on the 1.45 line.
+    "opentelemetry-api<1.46",
+    "opentelemetry-sdk<1.46",
+    "opentelemetry-proto<1.46",
+    "opentelemetry-exporter-otlp-proto-http<1.46",
+    "opentelemetry-exporter-otlp-proto-common<1.46",
+    "opentelemetry-exporter-http-transport<0.67",
+    "opentelemetry-instrumentation<0.67",
+    "opentelemetry-instrumentation-httpx<0.67",
+    "opentelemetry-semantic-conventions<0.67",
+    "opentelemetry-util-http<0.67",
+]
 # A universal lock only guarantees a version is selectable per platform, not that a wheel exists
 # there: uv checks wheel availability only for the platform the lock is taken on. This repo locks on
 # macOS but deploys linux/x86_64 and linux/aarch64, so all three must be installable from one lock.
